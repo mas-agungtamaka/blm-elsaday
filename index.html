@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DDR Site Gebe">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0F172A">
+    <title>Laporan Pengeboran Harian - PT. Elsaday Mulia (Site Gebe)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js untuk Grafik Visualisasi -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0F172A',
+                            slate: '#1E293B',
+                            amber: '#D97706',
+                            emerald: '#059669'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Optimasi Mobile Android & iOS */
+        html {
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            padding-bottom: env(safe-area-inset-bottom);
+            overscroll-behavior-y: contain;
+        }
+
+        /* Mencegah auto-zoom pada input di iOS Safari (font minimal 16px di layar kecil) */
+        @media screen and (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Smooth horizontal scroll di iOS */
+        .overflow-x-auto {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Custom Scrollbar & Print Rules */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #e2e8f0 !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 11px !important;
+            }
+            th, td {
+                border: 1px solid #cbd5e1 !important;
+                padding: 6px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+    <!-- Header & Navigasi Utama -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 no-print pt-[env(safe-area-inset-top)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 sm:py-4 gap-3 sm:gap-4">
+                <!-- Identitas Project -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                        <i data-lucide="compass" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-xl font-bold tracking-tight text-white truncate">Laporan Pengeboran Harian</h1>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] sm:text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
+                                Aktif
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 mt-0.5 truncate">
+                            <span class="font-semibold text-amber-400 shrink-0">PT. Elsaday Mulia</span>
+                            <span>•</span>
+                            <span class="flex items-center gap-1 truncate"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i> <span class="truncate">Site Gebe, Maluku Utara</span></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Utama (Touch-friendly min height 44px di mobile) -->
+                <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-2.5 w-full md:w-auto">
+                    <button onclick="openSupabaseModal()" id="header-sync-btn" title="Pengaturan Sinkronisasi Cloud Supabase" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl sm:rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-200 border border-slate-700 transition cursor-pointer">
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                        <span class="truncate" id="sync-status-text">Cloud</span>
+                    </button>
+                    <button onclick="openRigModal()" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl sm:rounded-lg text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-200 border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="settings-2" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <span class="truncate">Rig (<span id="header-rig-count">0</span>)</span>
+                    </button>
+                    <button onclick="openReportModal()" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl sm:rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-slate-950 shadow-sm transition cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Input</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kop Surat Khusus Print -->
+    <div class="hidden print-only p-6 border-b-2 border-slate-800 mb-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold uppercase tracking-wide text-slate-900">PT. ELSADAY MULIA</h1>
+                <p class="text-sm font-medium text-slate-600">Project Eksplorasi & Pengeboran — Site Gebe, Maluku Utara</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm font-bold text-slate-900">DAILY DRILLING REPORT (DDR)</p>
+                <p class="text-xs text-slate-500" id="print-date-stamp"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- BAGIAN 1: KPI RINGKASAN & TARGET 4.000 METER -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Kartu Progress Utama (Target 4.000 Meter) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Progress Volume Project</span>
+                            <div class="mt-2 flex items-baseline gap-2.5">
+                                <span id="kpi-total-meter" class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">0.00</span>
+                                <span class="text-sm font-medium text-slate-500">/ <span id="kpi-target-meter">4.000</span> meter</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span id="kpi-percentage-badge" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                0.0%
+                            </span>
+                            <button onclick="openTargetModal()" title="Sesuaikan Target Volume" class="mt-1.5 text-xs text-slate-400 hover:text-slate-700 underline flex items-center gap-1 no-print cursor-pointer">
+                                <i data-lucide="edit-3" class="w-3 h-3"></i> Ubah Target
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Visual -->
+                    <div class="mt-5">
+                        <div class="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden border border-slate-200/60 p-0.5">
+                            <div id="kpi-progress-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between items-center mt-2.5 text-xs text-slate-500">
+                            <span>Tercapai: <strong id="kpi-achieved-text" class="text-slate-700">0.00 m</strong></span>
+                            <span>Sisa Target: <strong id="kpi-remaining-text" class="text-amber-600">4,000.00 m</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-slate-400"></i>
+                        Total Shift / Catatan: <strong id="kpi-total-records" class="text-slate-700">0</strong> laporan
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-500"></i>
+                        Rata-rata/Hari: <strong id="kpi-avg-daily" class="text-slate-700">0.00 m</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Kartu Metrik Pendukung (3 Kartu Kanan) -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Total Hole Selesai (EOH) -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Hole Selesai (EOH)</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div id="kpi-total-eoh" class="text-2xl sm:text-3xl font-bold text-slate-900">0</div>
+                        <p class="text-xs text-slate-500 mt-1">Titik bor selesai (End of Hole)</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+                        <span>Hole Aktif/Continue:</span>
+                        <span id="kpi-active-holes" class="font-semibold text-blue-600">0</span>
+                    </div>
+                </div>
+
+                <!-- Total Konsumsi Fuel -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Konsumsi Fuel</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="fuel" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div class="flex items-baseline gap-1">
+                            <span id="kpi-total-fuel" class="text-2xl sm:text-3xl font-bold text-slate-900">0</span>
+                            <span class="text-xs font-medium text-slate-500">Liter</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Akumulasi pemakaian solar</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+                        <span>Rasio Fuel:</span>
+                        <span id="kpi-fuel-ratio" class="font-semibold text-slate-700">0.0 L/m</span>
+                    </div>
+                </div>
+
+                <!-- Unit Rig Terdaftar -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Unit Rig Aktif</span>
+                        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="my-3">
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="kpi-rig-count" class="text-2xl sm:text-3xl font-bold text-slate-900">0</span>
+                            <span class="text-xs font-medium text-slate-500">Unit</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Beroperasi di Site Gebe</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 text-xs">
+                        <button onclick="openRigModal()" class="text-amber-600 hover:text-amber-700 font-medium flex items-center gap-1 no-print cursor-pointer">
+                            <span>Atur Jumlah Unit</span>
+                            <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 2: PEROLEHAN TOTAL TIAP-TIAP RIG & GRAFIK TREN HARIAN -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Ringkasan Perolehan Per Rig (7 Kolom) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-500"></i>
+                            Perolehan Total Tiap-Tiap Rig
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Akumulasi kedalaman (meter), jumlah EOH, dan konsumsi BBM per unit</p>
+                    </div>
+                    <button onclick="openRigModal()" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition self-start no-print cursor-pointer">
+                        + Tambah / Edit Rig
+                    </button>
+                </div>
+
+                <!-- Grid Kartu Perolehan Per Rig -->
+                <div id="rig-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5">
+                    <!-- Diisi secara dinamis oleh JS -->
+                </div>
+
+                <!-- Grafik Perbandingan Rig -->
+                <div class="mt-auto pt-4 border-t border-slate-100">
+                    <div class="h-48 w-full">
+                        <canvas id="rigComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik Tren Perolehan Meter Harian (5 Kolom) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col">
+                <div class="mb-4">
+                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
+                        Tren Perolehan Meter Harian
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Total kemajuan pengeboran seluruh rig per hari</p>
+                </div>
+
+                <div class="flex-1 min-h-[240px] w-full flex items-center justify-center">
+                    <canvas id="dailyTrendChart"></canvas>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Perolehan Harian Tertinggi:</span>
+                    <strong id="kpi-best-day" class="text-emerald-700">-</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 3: NAVIGASI TAB & RINCIAN LAPORAN -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <!-- Header Tab & Toolbar Export -->
+            <div class="border-b border-slate-200 px-4 sm:px-6 pt-3 sm:pt-4 bg-slate-50/60 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4 no-print">
+                <!-- Tab Switcher -->
+                <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+                    <button id="tab-btn-daily" onclick="switchTab('daily')" class="tab-btn px-3 sm:px-4 py-3 sm:py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold border-b-2 border-amber-500 text-slate-900 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer">
+                        <i data-lucide="calendar-days" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                        <span>Rincian Harian</span>
+                    </button>
+                    <button id="tab-btn-logs" onclick="switchTab('logs')" class="tab-btn px-3 sm:px-4 py-3 sm:py-2.5 min-h-[44px] text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer">
+                        <i data-lucide="table-2" class="w-4 h-4 shrink-0"></i>
+                        <span>Log Lengkap (<span id="tab-logs-count">0</span>)</span>
+                    </button>
+                </div>
+
+                <!-- Tombol Export & Cetak -->
+                <div class="grid grid-cols-2 sm:flex items-center gap-2 pb-3 md:pb-2">
+                    <button onclick="exportToCSV()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border border-slate-300 shadow-2xs transition cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button onclick="printReport()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white shadow-2xs transition cursor-pointer">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Cetak</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KONTEN TAB 1: RINCIAN PEROLEHAN SETIAP HARI (REKAP HARIAN) -->
+            <div id="tab-content-daily" class="p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Rekapitulasi Perolehan Pengeboran Harian</h3>
+                        <p class="text-xs text-slate-500">Ringkasan total meter, rincian kontribusi tiap rig, dan pemakaian BBM per tanggal</p>
+                    </div>
+                    <div class="flex items-center gap-2 no-print">
+                        <label for="daily-month-filter" class="text-xs font-medium text-slate-600">Filter Bulan:</label>
+                        <input type="month" id="daily-month-filter" onchange="renderDailySummary()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button onclick="document.getElementById('daily-month-filter').value=''; renderDailySummary();" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1.5 cursor-pointer">Semua</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4 font-semibold">Tanggal</th>
+                                <th class="py-3.5 px-4 font-semibold">Rincian Perolehan Per Rig (Meter)</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">Hole Selesai (EOH)</th>
+                                <th class="py-3.5 px-4 font-semibold text-right">Total Fuel (L)</th>
+                                <th class="py-3.5 px-4 font-semibold text-right">Total Meter Harian</th>
+                                <th class="py-3.5 px-4 font-semibold text-center no-print">Detail</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daily-summary-tbody" class="divide-y divide-slate-200 text-sm">
+                            <!-- Diisi secara dinamis oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- KONTEN TAB 2: TABEL LOG LAPORAN LENGKAP -->
+            <div id="tab-content-logs" class="hidden p-4 sm:p-6">
+                <!-- Filter Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 no-print">
+                    <div class="lg:col-span-2 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="filter-search" oninput="renderLogsTable()" placeholder="Cari Hole ID, Driller, atau ket. maintenance..." class="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <input type="date" id="filter-date" title="Filter berdasarkan Date" onchange="renderLogsTable()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <select id="filter-rig" onchange="renderLogsTable()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Semua Unit Rig</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="filter-remarks" onchange="renderLogsTable()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="">Semua Remarks</option>
+                            <option value="EOH">EOH</option>
+                            <option value="Continue">Continue</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Moving">Moving</option>
+                        </select>
+                        <button onclick="resetFilters()" title="Reset Filter" class="px-2.5 py-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-slate-600 transition cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Detail Laporan -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse whitespace-nowrap">
+                        <thead>
+                            <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-3.5 font-semibold">Rig ID</th>
+                                <th class="py-3.5 px-3.5 font-semibold">Date</th>
+                                <th class="py-3.5 px-3.5 font-semibold">Driller</th>
+                                <th class="py-3.5 px-3.5 font-semibold">Hole ID</th>
+                                <th class="py-3.5 px-3.5 font-semibold text-right">From (m)</th>
+                                <th class="py-3.5 px-3.5 font-semibold text-right">To (m)</th>
+                                <th class="py-3.5 px-3.5 font-semibold text-right">Total (m)</th>
+                                <th class="py-3.5 px-3.5 font-semibold text-right">Fuel (L)</th>
+                                <th class="py-3.5 px-3.5 font-semibold text-center">Remarks</th>
+                                <th class="py-3.5 px-3.5 font-semibold text-center no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                            <!-- Diisi secara dinamis oleh JS -->
+                        </tbody>
+                        <tfoot class="bg-slate-50 font-semibold text-slate-800 border-t-2 border-slate-300 text-xs sm:text-sm">
+                            <tr>
+                                <td colspan="6" class="py-3 px-3.5 text-right uppercase tracking-wider text-slate-500">Total (Sesuai Filter):</td>
+                                <td id="logs-footer-total-meter" class="py-3 px-3.5 text-right font-bold text-emerald-700">0.00 m</td>
+                                <td id="logs-footer-total-fuel" class="py-3 px-3.5 text-right font-bold text-amber-700">0.0 L</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© 2026 <strong>PT. Elsaday Mulia</strong> — Project Pengeboran Site Gebe, Maluku Utara.</p>
+            <div class="flex items-center gap-4">
+                <button onclick="openSupabaseModal()" class="flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-medium cursor-pointer">
+                    <i data-lucide="cloud" class="w-3.5 h-3.5"></i> <span id="footer-sync-label">Supabase REST API + Offline Cache</span>
+                </button>
+                <button onclick="resetDemoData()" class="text-slate-400 hover:text-red-600 underline cursor-pointer">Reset Data Contoh</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: INPUT & UPDATE LAPORAN PENGEBORAN HARIAN                     -->
+    <!-- ===================================================================== -->
+    <div id="report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden my-auto animate-fade-in pb-[env(safe-area-inset-bottom)]">
+            <!-- Modal Header -->
+            <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 id="report-modal-title" class="text-base font-bold">Input Laporan Pengeboran Harian</h3>
+                        <p class="text-xs text-slate-400">PT. Elsaday Mulia - Site Gebe</p>
+                    </div>
+                </div>
+                <button onclick="closeReportModal()" class="text-slate-400 hover:text-white p-2 -mr-1 rounded-lg transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="drilling-form" onsubmit="handleSaveReport(event)" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="form-record-id">
+
+                <!-- Baris 1: Rig ID, Hole ID, Driller -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Rig ID <span class="text-red-500">*</span></label>
+                        <select id="form-rig" onchange="syncDrillerFromSelectedRig()" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <!-- Diisi dinamis -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hole ID <span class="text-red-500">*</span></label>
+                        <input type="text" id="form-hole" required placeholder="Contoh: GB-001" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Driller <span class="text-red-500">*</span></label>
+                        <input type="text" id="form-driller" required placeholder="Otomatis dari unit rig" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <!-- Baris 2: Date & Remarks / Status -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Date (Tanggal Laporan) <span class="text-red-500">*</span></label>
+                        <input type="date" id="form-date" required class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Remarks / Status <span class="text-red-500">*</span></label>
+                        <select id="form-remarks" onchange="toggleMaintenanceReason()" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="EOH">EOH (End of Hole / Selesai)</option>
+                            <option value="Continue">Continue (Lanjut Besok)</option>
+                            <option value="Maintenance">Maintenance (Perbaikan/Servis)</option>
+                            <option value="Moving">Moving (Pindah Titik)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Input Tambahan Khusus Jika Remarks = Maintenance -->
+                <div id="maintenance-reason-container" class="hidden p-3.5 bg-amber-50/80 border border-amber-200 rounded-xl">
+                    <label for="form-maintenance-reason" class="block text-xs font-semibold text-amber-900 mb-1">
+                        Keterangan / Penyebab Maintenance <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="form-maintenance-reason" placeholder="Contoh: Ganti selang hidrolik, servis mesin, perbaikan pompa lumpur..." class="w-full px-3 py-2 text-sm bg-white border border-amber-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <!-- Baris 3: Depth From, Depth To, Depth Total, Fuel -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Depth From (m) <span class="text-red-500">*</span></label>
+                        <input type="number" inputmode="decimal" step="0.01" min="0" id="form-depth-from" oninput="calculateDepthTotal()" required placeholder="0.00" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Depth To (m) <span class="text-red-500">*</span></label>
+                        <input type="number" inputmode="decimal" step="0.01" min="0" id="form-depth-to" oninput="calculateDepthTotal()" required placeholder="0.00" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-emerald-700 mb-1">Depth Total (m)</label>
+                        <input type="number" step="0.01" min="0" id="form-depth-total" readonly required placeholder="0.00" class="w-full px-3 py-2 text-sm font-bold text-emerald-800 bg-emerald-50/70 border border-emerald-300 rounded-xl cursor-not-allowed focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-700 mb-1">Fuel (Liter) <span class="text-red-500">*</span></label>
+                        <input type="number" inputmode="decimal" step="0.1" min="0" id="form-fuel" required placeholder="0.0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="pt-4 border-t border-slate-200 grid grid-cols-2 sm:flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeReportModal()" class="px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 sm:bg-transparent hover:bg-slate-100 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan Laporan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: KELOLA JUMLAH & DAFTAR UNIT RIG                              -->
+    <!-- ===================================================================== -->
+    <div id="rig-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl max-h-[92dvh] flex flex-col overflow-hidden my-auto pb-[env(safe-area-inset-bottom)]">
+            <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="settings-2" class="w-5 h-5 text-amber-400"></i>
+                    <div>
+                        <h3 class="text-base font-bold">Kelola Unit Rig & Driller Site Gebe</h3>
+                        <p class="text-xs text-slate-400">Tambah unit, atur spesifikasi, atau edit pergantian nama driller</p>
+                    </div>
+                </div>
+                <button onclick="closeRigModal()" class="text-slate-400 hover:text-white p-2 -mr-1 rounded-lg transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-5 overflow-y-auto">
+                <!-- Form Tambah Rig Baru -->
+                <form onsubmit="handleAddRig(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-2">
+                    <input type="text" id="new-rig-id" required placeholder="Kode Rig (RIG-04)" class="sm:col-span-3 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 rounded-xl uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <input type="text" id="new-rig-driller" required placeholder="Nama Driller" class="sm:col-span-4 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <input type="text" id="new-rig-spec" placeholder="Tipe/Blok (Jacro 200)" class="sm:col-span-3 px-3 py-2.5 sm:py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <button type="submit" class="sm:col-span-2 px-3 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shrink-0 cursor-pointer">
+                        + Tambah
+                    </button>
+                </form>
+
+                <!-- Daftar Rig Saat Ini -->
+                <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">Daftar Unit Rig Terdaftar (<span id="modal-rig-count">0</span>)</h4>
+                    <div id="rig-list-container" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                        <!-- Diisi dinamis oleh JS -->
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end">
+                    <button onclick="closeRigModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
+                        Selesai
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: UBAH TARGET VOLUME PROJECT                                   -->
+    <!-- ===================================================================== -->
+    <div id="target-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 class="text-sm font-bold">Sesuaikan Target Volume (Meter)</h3>
+                <button onclick="closeTargetModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="handleSaveTarget(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target Volume Total (Meter)</label>
+                    <input type="number" step="1" min="1" id="input-target-volume" required class="w-full px-3 py-2 text-base font-bold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <p class="text-[11px] text-slate-500 mt-1">Default kontrak project Site Gebe adalah 4.000 meter.</p>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeTargetModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg cursor-pointer">Simpan Target</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: KONFIRMASI HAPUS (CUSTOM MODAL PENGGANTI CONFIRM())          -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden p-5 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi Hapus</h3>
+                    <p id="confirm-message" class="text-xs text-slate-600 mt-1">Apakah Anda yakin ingin menghapus data ini?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">Batal</button>
+                <button id="confirm-yes-btn" class="px-4 py-2 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-lg cursor-pointer">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: KONEKSI SUPABASE REST API & SKRIP SQL TABEL                  -->
+    <!-- ===================================================================== -->
+    <div id="supabase-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl max-h-[92dvh] flex flex-col overflow-hidden my-auto pb-[env(safe-area-inset-bottom)]">
+            <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="database" class="w-5 h-5 text-emerald-400"></i>
+                    <div>
+                        <h3 class="text-base font-bold">Koneksi Database Supabase</h3>
+                        <p class="text-xs text-slate-400">Sinkronisasi real-time antar HP/Laptop tim Site Gebe</p>
+                    </div>
+                </div>
+                <button onclick="closeSupabaseModal()" class="text-slate-400 hover:text-white p-2 -mr-1 rounded-lg transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                <form onsubmit="handleSaveSupabaseConfig(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase REST API URL</label>
+                        <input type="url" id="sb-api-url" required class="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon / Public Key <span class="text-red-500">*</span></label>
+                        <input type="password" id="sb-anon-key" placeholder="Tempel eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9... dari Project Settings > API" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <p class="text-[11px] text-slate-500 mt-1">Diperlukan oleh header <code class="bg-slate-100 px-1 rounded">apikey</code> Supabase untuk membaca & menyimpan data ke database Anda.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <button type="button" onclick="syncFromSupabase(true)" class="px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Data dari Cloud
+                        </button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition cursor-pointer">
+                            Simpan & Hubungkan
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Skrip SQL untuk dijalankan di SQL Editor Supabase -->
+                <div class="pt-3 border-t border-slate-200">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-slate-800">Skrip SQL Setup Tabel (Jalankan 1x di SQL Editor Supabase):</span>
+                        <button type="button" onclick="copySupabaseSQL()" class="text-[11px] font-semibold text-amber-700 hover:text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg cursor-pointer">
+                            Salin SQL
+                        </button>
+                    </div>
+                    <pre id="supabase-sql-script" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-[11px] font-mono overflow-x-auto leading-relaxed select-all">-- Jalankan di Supabase > SQL Editor
+create table if not exists public.drilling_rigs (
+  id text primary key,
+  driller text not null default '',
+  spec text default '',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.drilling_reports (
+  id text primary key,
+  rig_id text not null,
+  driller text not null,
+  hole_id text not null,
+  report_date date not null,
+  depth_from numeric not null default 0,
+  depth_to numeric not null default 0,
+  depth_total numeric not null default 0,
+  fuel numeric not null default 0,
+  remarks text not null,
+  maintenance_reason text default '',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.drilling_settings (
+  key text primary key,
+  value text not null
+);
+
+-- Berikan hak akses tabel ke role anon & authenticated
+grant usage on schema public to anon, authenticated;
+grant all privileges on table public.drilling_rigs to anon, authenticated;
+grant all privileges on table public.drilling_reports to anon, authenticated;
+grant all privileges on table public.drilling_settings to anon, authenticated;
+grant all privileges on all sequences in schema public to anon, authenticated;
+
+-- Aktifkan RLS & kebijakan akses API publik
+alter table public.drilling_rigs enable row level security;
+alter table public.drilling_reports enable row level security;
+alter table public.drilling_settings enable row level security;
+
+drop policy if exists "Allow all rigs" on public.drilling_rigs;
+drop policy if exists "Allow all reports" on public.drilling_reports;
+drop policy if exists "Allow all settings" on public.drilling_settings;
+
+create policy "Allow all rigs" on public.drilling_rigs for all to anon, authenticated using (true) with check (true);
+create policy "Allow all reports" on public.drilling_reports for all to anon, authenticated using (true) with check (true);
+create policy "Allow all settings" on public.drilling_settings for all to anon, authenticated using (true) with check (true);</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // Konfigurasi Default Supabase REST API Anda
+        const DEFAULT_SUPABASE_URL = 'https://lztteqlshivwqxqwwbad.supabase.co/rest/v1';
+        const DEFAULT_SUPABASE_KEY = 'sb_publishable_ctkTRtfxjUxli8bUUyUEjg_gRcoEmF6';
+
+        // Kunci Penyimpanan LocalStorage (v3 + Konfigurasi Supabase)
+        const STORAGE_KEYS = {
+            RIGS: 'elsaday_gebe_rigs_v3',
+            REPORTS: 'elsaday_gebe_reports_v3',
+            TARGET: 'elsaday_gebe_target_v3',
+            SB_URL: 'elsaday_gebe_sb_url',
+            SB_KEY: 'elsaday_gebe_sb_key'
+        };
+
+        // State Aplikasi
+        let supabaseUrl = localStorage.getItem(STORAGE_KEYS.SB_URL) || DEFAULT_SUPABASE_URL;
+        let supabaseKey = localStorage.getItem(STORAGE_KEYS.SB_KEY) || DEFAULT_SUPABASE_KEY;
+        let rigs = [];
+        let reports = [];
+        let targetVolume = 4000;
+        let editingRigId = null;
+        let rigChartInstance = null;
+        let dailyChartInstance = null;
+
+        // Helper Format Tanggal Relatif untuk Dummy Data
+        function getPastDateString(daysAgo) {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            return d.toISOString().split('T')[0];
+        }
+
+        // Data Awal (Default Rigs & Realistic Dummy Data Site Gebe)
+        const DEFAULT_RIGS = [
+            { id: 'RIG-01', driller: 'Ahmad Fauzi', spec: 'Jacro 200 - Blok Utara' },
+            { id: 'RIG-02', driller: 'Budi Santoso', spec: 'Jacro 200 - Blok Tengah' },
+            { id: 'RIG-03', driller: 'Rian Hidayat', spec: 'Koken OE-2L - Blok Selatan' }
+        ];
+
+        function generateInitialReports() {
+            return [
+                { id: 'REP-101', rigId: 'RIG-01', driller: 'Ahmad Fauzi', holeId: 'GB-001', date: getPastDateString(4), depthFrom: 0.00, depthTo: 32.50, depthTotal: 32.50, fuel: 85.0, remarks: 'EOH' },
+                { id: 'REP-102', rigId: 'RIG-02', driller: 'Budi Santoso', holeId: 'GB-002', date: getPastDateString(4), depthFrom: 0.00, depthTo: 28.00, depthTotal: 28.00, fuel: 78.5, remarks: 'Continue' },
+                { id: 'REP-103', rigId: 'RIG-03', driller: 'Rian Hidayat', holeId: 'GB-003', date: getPastDateString(4), depthFrom: 0.00, depthTo: 24.40, depthTotal: 24.40, fuel: 70.0, remarks: 'EOH' },
+
+                { id: 'REP-104', rigId: 'RIG-01', driller: 'Ahmad Fauzi', holeId: 'GB-004', date: getPastDateString(3), depthFrom: 0.00, depthTo: 29.80, depthTotal: 29.80, fuel: 82.0, remarks: 'Continue' },
+                { id: 'REP-105', rigId: 'RIG-02', driller: 'Budi Santoso', holeId: 'GB-002', date: getPastDateString(3), depthFrom: 28.00, depthTo: 46.20, depthTotal: 18.20, fuel: 65.0, remarks: 'EOH' },
+                { id: 'REP-106', rigId: 'RIG-03', driller: 'Rian Hidayat', holeId: 'GB-005', date: getPastDateString(3), depthFrom: 0.00, depthTo: 31.00, depthTotal: 31.00, fuel: 80.0, remarks: 'EOH' },
+
+                { id: 'REP-107', rigId: 'RIG-01', driller: 'Ahmad Fauzi', holeId: 'GB-004', date: getPastDateString(2), depthFrom: 29.80, depthTo: 45.00, depthTotal: 15.20, fuel: 55.0, remarks: 'EOH' },
+                { id: 'REP-108', rigId: 'RIG-02', driller: 'Budi Santoso', holeId: 'GB-006', date: getPastDateString(2), depthFrom: 0.00, depthTo: 35.60, depthTotal: 35.60, fuel: 90.0, remarks: 'EOH' },
+                { id: 'REP-109', rigId: 'RIG-03', driller: 'Rian Hidayat', holeId: 'GB-007', date: getPastDateString(2), depthFrom: 0.00, depthTo: 12.50, depthTotal: 12.50, fuel: 42.0, remarks: 'Maintenance', maintenanceReason: 'Ganti selang hidrolik & servis rutin' },
+
+                { id: 'REP-110', rigId: 'RIG-01', driller: 'Ahmad Fauzi', holeId: 'GB-008', date: getPastDateString(1), depthFrom: 0.00, depthTo: 38.40, depthTotal: 38.40, fuel: 92.5, remarks: 'EOH' },
+                { id: 'REP-111', rigId: 'RIG-02', driller: 'Budi Santoso', holeId: 'GB-009', date: getPastDateString(1), depthFrom: 0.00, depthTo: 27.50, depthTotal: 27.50, fuel: 76.0, remarks: 'Continue' },
+                { id: 'REP-112', rigId: 'RIG-03', driller: 'Rian Hidayat', holeId: 'GB-007', date: getPastDateString(1), depthFrom: 12.50, depthTo: 39.00, depthTotal: 26.50, fuel: 74.0, remarks: 'EOH' },
+
+                { id: 'REP-113', rigId: 'RIG-01', driller: 'Ahmad Fauzi', holeId: 'GB-010', date: getPastDateString(0), depthFrom: 0.00, depthTo: 22.80, depthTotal: 22.80, fuel: 68.0, remarks: 'Continue' },
+                { id: 'REP-114', rigId: 'RIG-02', driller: 'Budi Santoso', holeId: 'GB-009', date: getPastDateString(0), depthFrom: 27.50, depthTo: 48.90, depthTotal: 21.40, fuel: 64.0, remarks: 'EOH' },
+                { id: 'REP-115', rigId: 'RIG-03', driller: 'Rian Hidayat', holeId: 'GB-011', date: getPastDateString(0), depthFrom: 0.00, depthTo: 19.50, depthTotal: 19.50, fuel: 58.0, remarks: 'Moving' }
+            ];
+        }
+
+        // Fungsi Pengurutan Bertingkat:
+        // 1. Rig ID (natural ascending: RIG-01, RIG-02, RIG-10)
+        // 2. Date (ascending: terlama ke terbaru)
+        function sortReportsByRigAndDate(a, b) {
+            const rigCompare = a.rigId.localeCompare(b.rigId, undefined, { numeric: true, sensitivity: 'base' });
+            if (rigCompare !== 0) return rigCompare;
+
+            const dateA = a.date || '9999-12-31';
+            const dateB = b.date || '9999-12-31';
+            return dateA.localeCompare(dateB);
+        }
+
+        // Inisialisasi Data dari LocalStorage
+        function loadData() {
+            const savedRigs = localStorage.getItem(STORAGE_KEYS.RIGS);
+            const savedReports = localStorage.getItem(STORAGE_KEYS.REPORTS);
+            const savedTarget = localStorage.getItem(STORAGE_KEYS.TARGET);
+
+            if (savedRigs) {
+                rigs = JSON.parse(savedRigs).map(r => ({
+                    driller: '',
+                    ...r
+                }));
+            } else {
+                rigs = DEFAULT_RIGS.map(r => ({ ...r }));
+                localStorage.setItem(STORAGE_KEYS.RIGS, JSON.stringify(rigs));
+            }
+
+            if (savedReports) {
+                reports = JSON.parse(savedReports);
+            } else {
+                reports = generateInitialReports();
+                localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+            }
+
+            if (savedTarget) {
+                targetVolume = parseFloat(savedTarget) || 4000;
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEYS.RIGS, JSON.stringify(rigs));
+            localStorage.setItem(STORAGE_KEYS.REPORTS, JSON.stringify(reports));
+            localStorage.setItem(STORAGE_KEYS.TARGET, targetVolume.toString());
+        }
+
+        // =====================================================================
+        // INTEGRASI SUPABASE REST API (SINKRONISASI CLOUD + OFFLINE FALLBACK)
+        // =====================================================================
+        function updateSyncBadge(state, label) {
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            const footer = document.getElementById('footer-sync-label');
+            if (!dot || !text) return;
+
+            if (state === 'connected') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                text.textContent = label || 'Cloud Aktif';
+                if (footer) footer.textContent = 'Terhubung ke Supabase Cloud';
+            } else if (state === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-ping shrink-0';
+                text.textContent = 'Sync...';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+                text.textContent = label || 'Setup Cloud';
+                if (footer) footer.textContent = 'Mode Lokal (Klik untuk pasang Anon Key Supabase)';
+            }
+        }
+
+        function getSupabaseHeaders(extra = {}) {
+            return {
+                'apikey': supabaseKey,
+                'Authorization': `Bearer ${supabaseKey}`,
+                'Content-Type': 'application/json',
+                ...extra
+            };
+        }
+
+        async function supabaseFetch(endpoint, options = {}) {
+            if (!supabaseUrl || !supabaseKey) return null;
+            const cleanBase = supabaseUrl.replace(/\/+$/, '');
+            const res = await fetch(`${cleanBase}/${endpoint}`, {
+                ...options,
+                headers: getSupabaseHeaders(options.headers || {})
+            });
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(`HTTP ${res.status}: ${errText}`);
+            }
+            if (res.status === 204) return [];
+            const text = await res.text();
+            return text ? JSON.parse(text) : [];
+        }
+
+        async function syncFromSupabase(notify = false) {
+            if (!supabaseKey) {
+                updateSyncBadge('offline', 'Setup Cloud');
+                return;
+            }
+            updateSyncBadge('syncing');
+            try {
+                const [rigsRes, reportsRes, settingsRes] = await Promise.allSettled([
+                    supabaseFetch('drilling_rigs?select=*&order=id.asc'),
+                    supabaseFetch('drilling_reports?select=*'),
+                    supabaseFetch('drilling_settings?select=*')
+                ]);
+
+                const firstRejected = [rigsRes, reportsRes, settingsRes].find(r => r.status === 'rejected');
+                if (firstRejected) {
+                    throw firstRejected.reason;
+                }
+
+                const remoteRigs = rigsRes.value;
+                const remoteReports = reportsRes.value;
+                const remoteSettings = settingsRes.value;
+
+                if (Array.isArray(remoteRigs) && remoteRigs.length > 0) {
+                    rigs = remoteRigs.map(r => ({
+                        id: r.id,
+                        driller: r.driller || '',
+                        spec: r.spec || ''
+                    }));
+                } else if (rigs.length > 0) {
+                    // Seed awal data lokal ke Supabase jika tabel cloud masih kosong
+                    await supabaseFetch('drilling_rigs', {
+                        method: 'POST',
+                        headers: { 'Prefer': 'resolution=merge-duplicates' },
+                        body: JSON.stringify(rigs.map(r => ({ id: r.id, driller: r.driller || '', spec: r.spec || '' })))
+                    });
+                }
+
+                if (Array.isArray(remoteReports) && remoteReports.length > 0) {
+                    reports = remoteReports.map(r => ({
+                        id: r.id,
+                        rigId: r.rig_id,
+                        driller: r.driller,
+                        holeId: r.hole_id,
+                        date: r.report_date,
+                        depthFrom: parseFloat(r.depth_from) || 0,
+                        depthTo: parseFloat(r.depth_to) || 0,
+                        depthTotal: parseFloat(r.depth_total) || 0,
+                        fuel: parseFloat(r.fuel) || 0,
+                        remarks: r.remarks,
+                        maintenanceReason: r.maintenance_reason || ''
+                    }));
+                } else if (reports.length > 0) {
+                    await pushAllReportsToSupabase(reports);
+                }
+
+                if (Array.isArray(remoteSettings)) {
+                    const targetRow = remoteSettings.find(s => s.key === 'target_volume');
+                    if (targetRow && parseFloat(targetRow.value) > 0) {
+                        targetVolume = parseFloat(targetRow.value);
+                    }
+                }
+
+                saveData();
+                refreshAllUI();
+                updateSyncBadge('connected', 'Cloud Aktif');
+                if (notify) showToast('Berhasil sinkronisasi dengan Supabase!');
+            } catch (err) {
+                console.error('Supabase sync error:', err);
+                updateSyncBadge('offline', 'Cloud Error');
+                const isPermissionError = String(err.message || '').includes('42501') || String(err.message || '').includes('permission denied');
+                if (isPermissionError) {
+                    showToast('Izin tabel Supabase ditolak (42501). Jalankan GRANT pada tabel di SQL Editor Supabase.', 'error');
+                } else if (notify) {
+                    showToast('Gagal konek Supabase. Pastikan Anon Key benar & tabel sudah dibuat.', 'error');
+                }
+            }
+        }
+
+        async function pushReportToSupabase(payload) {
+            if (!supabaseKey) return;
+            try {
+                await supabaseFetch('drilling_reports', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'resolution=merge-duplicates' },
+                    body: JSON.stringify({
+                        id: payload.id,
+                        rig_id: payload.rigId,
+                        driller: payload.driller,
+                        hole_id: payload.holeId,
+                        report_date: payload.date,
+                        depth_from: payload.depthFrom,
+                        depth_to: payload.depthTo,
+                        depth_total: payload.depthTotal,
+                        fuel: payload.fuel,
+                        remarks: payload.remarks,
+                        maintenance_reason: payload.maintenanceReason || ''
+                    })
+                });
+                updateSyncBadge('connected', 'Cloud Aktif');
+            } catch (e) {
+                console.error(e);
+                updateSyncBadge('offline', 'Offline Cache');
+                showToast('Data tersimpan lokal, namun gagal sinkron ke cloud: ' + (e.message || 'Periksa koneksi/Supabase'), 'error');
+            }
+        }
+
+        async function pushAllReportsToSupabase(list) {
+            if (!supabaseKey || !list.length) return;
+            const rows = list.map(p => ({
+                id: p.id,
+                rig_id: p.rigId,
+                driller: p.driller,
+                hole_id: p.holeId,
+                report_date: p.date,
+                depth_from: p.depthFrom,
+                depth_to: p.depthTo,
+                depth_total: p.depthTotal,
+                fuel: p.fuel,
+                remarks: p.remarks,
+                maintenance_reason: p.maintenanceReason || ''
+            }));
+            await supabaseFetch('drilling_reports', {
+                method: 'POST',
+                headers: { 'Prefer': 'resolution=merge-duplicates' },
+                body: JSON.stringify(rows)
+            });
+        }
+
+        async function deleteReportFromSupabase(id) {
+            if (!supabaseKey) return;
+            try {
+                await supabaseFetch(`drilling_reports?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+                updateSyncBadge('connected', 'Cloud Aktif');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function pushRigToSupabase(rig) {
+            if (!supabaseKey) return;
+            try {
+                await supabaseFetch('drilling_rigs', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'resolution=merge-duplicates' },
+                    body: JSON.stringify({
+                        id: rig.id,
+                        driller: rig.driller || '',
+                        spec: rig.spec || ''
+                    })
+                });
+                updateSyncBadge('connected', 'Cloud Aktif');
+            } catch (e) {
+                console.error(e);
+                updateSyncBadge('offline', 'Offline Cache');
+                showToast('Rig tersimpan lokal, namun gagal sinkron ke cloud: ' + (e.message || 'Periksa koneksi/Supabase'), 'error');
+            }
+        }
+
+        async function deleteRigFromSupabase(rigId) {
+            if (!supabaseKey) return;
+            try {
+                await supabaseFetch(`drilling_rigs?id=eq.${encodeURIComponent(rigId)}`, { method: 'DELETE' });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function pushTargetToSupabase(val) {
+            if (!supabaseKey) return;
+            try {
+                await supabaseFetch('drilling_settings', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'resolution=merge-duplicates' },
+                    body: JSON.stringify({ key: 'target_volume', value: String(val) })
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function openSupabaseModal() {
+            document.getElementById('sb-api-url').value = supabaseUrl;
+            document.getElementById('sb-anon-key').value = supabaseKey;
+            document.getElementById('supabase-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSupabaseModal() {
+            document.getElementById('supabase-modal').classList.add('hidden');
+        }
+
+        function handleSaveSupabaseConfig(event) {
+            event.preventDefault();
+            supabaseUrl = document.getElementById('sb-api-url').value.trim().replace(/\/+$/, '');
+            supabaseKey = document.getElementById('sb-anon-key').value.trim();
+            localStorage.setItem(STORAGE_KEYS.SB_URL, supabaseUrl);
+            localStorage.setItem(STORAGE_KEYS.SB_KEY, supabaseKey);
+            closeSupabaseModal();
+            syncFromSupabase(true);
+        }
+
+        function copySupabaseSQL() {
+            const sqlText = document.getElementById('supabase-sql-script').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = sqlText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Skrip SQL berhasil disalin ke clipboard!');
+        }
+
+        function formatDateID(dateStr) {
+            if (!dateStr) return '-';
+            const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
+            const [y, m, d] = dateStr.split('-');
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('id-ID', options);
+        }
+
+        function formatNumber(num, decimals = 2) {
+            const val = parseFloat(num);
+            if (isNaN(val)) return '0';
+            return val.toLocaleString('en-US', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // Badge Status Remarks
+        function getRemarksBadge(remarks, maintenanceReason = '') {
+            const styles = {
+                'EOH': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'Continue': 'bg-blue-100 text-blue-800 border-blue-200',
+                'Maintenance': 'bg-amber-100 text-amber-800 border-amber-200',
+                'Moving': 'bg-purple-100 text-purple-800 border-purple-200'
+            };
+            const dotColors = {
+                'EOH': 'bg-emerald-500',
+                'Continue': 'bg-blue-500',
+                'Maintenance': 'bg-amber-500',
+                'Moving': 'bg-purple-500'
+            };
+            const cls = styles[remarks] || 'bg-slate-100 text-slate-700 border-slate-200';
+            const dot = dotColors[remarks] || 'bg-slate-500';
+            const reasonHtml = (remarks === 'Maintenance' && maintenanceReason)
+                ? `<span class="text-[11px] text-amber-800 font-medium mt-1 whitespace-normal max-w-[190px] leading-tight text-center">${maintenanceReason}</span>`
+                : '';
+
+            return `<div class="inline-flex flex-col items-center">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}">
+                            <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>
+                            ${remarks}
+                        </span>
+                        ${reasonHtml}
+                    </div>`;
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-slate-900 border-emerald-500' : 'bg-red-900 border-red-400';
+            const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+            const iconColor = type === 'success' ? 'text-emerald-400' : 'text-red-300';
+
+            toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg border-l-4 flex items-center gap-3 text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 ${iconColor} shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =====================================================================
+        // RENDER UTAMA DASHBOARD, GRAFIK, DAN TABEL
+        // =====================================================================
+        function refreshAllUI() {
+            updateDropdownOptions();
+            renderKPIs();
+            renderRigSummaryAndChart();
+            renderDailyTrendChart();
+            renderDailySummary();
+            renderLogsTable();
+            lucide.createIcons();
+        }
+
+        function updateDropdownOptions() {
+            // Update Header & KPI Rig Count
+            document.getElementById('header-rig-count').textContent = rigs.length;
+            document.getElementById('kpi-rig-count').textContent = rigs.length;
+            document.getElementById('tab-logs-count').textContent = reports.length;
+
+            // Update Dropdown Form Input
+            const formRigSelect = document.getElementById('form-rig');
+            const currentFormRig = formRigSelect.value;
+            formRigSelect.innerHTML = rigs.map(r => `<option value="${r.id}">${r.id}${r.driller ? ' (' + r.driller + ')' : ''}</option>`).join('');
+            if (rigs.some(r => r.id === currentFormRig)) {
+                formRigSelect.value = currentFormRig;
+            }
+
+            // Update Dropdown Filter Tabel
+            const filterRigSelect = document.getElementById('filter-rig');
+            const currentFilterRig = filterRigSelect.value;
+            filterRigSelect.innerHTML = `<option value="">Semua Unit Rig</option>` + 
+                rigs.map(r => `<option value="${r.id}">${r.id}</option>`).join('');
+            filterRigSelect.value = currentFilterRig;
+        }
+
+        function renderKPIs() {
+            const totalMeter = reports.reduce((sum, r) => sum + (parseFloat(r.depthTotal) || 0), 0);
+            const totalFuel = reports.reduce((sum, r) => sum + (parseFloat(r.fuel) || 0), 0);
+            const totalEOH = reports.filter(r => r.remarks === 'EOH').length;
+            const totalContinue = reports.filter(r => r.remarks === 'Continue').length;
+
+            const percentage = targetVolume > 0 ? Math.min((totalMeter / targetVolume) * 100, 100) : 0;
+            const rawPercentage = targetVolume > 0 ? (totalMeter / targetVolume) * 100 : 0;
+            const remaining = Math.max(targetVolume - totalMeter, 0);
+
+            // Hitung hari unik berdasarkan tanggal laporan untuk rata-rata harian
+            const uniqueDates = [...new Set(reports.map(r => r.date))];
+            const avgDaily = uniqueDates.length > 0 ? totalMeter / uniqueDates.length : 0;
+            const fuelRatio = totalMeter > 0 ? totalFuel / totalMeter : 0;
+
+            document.getElementById('kpi-total-meter').textContent = formatNumber(totalMeter, 2);
+            document.getElementById('kpi-target-meter').textContent = formatNumber(targetVolume, 0);
+            document.getElementById('kpi-percentage-badge').textContent = `${formatNumber(rawPercentage, 1)}%`;
+            document.getElementById('kpi-progress-bar').style.width = `${percentage}%`;
+            document.getElementById('kpi-achieved-text').textContent = `${formatNumber(totalMeter, 2)} m`;
+            document.getElementById('kpi-remaining-text').textContent = `${formatNumber(remaining, 2)} m`;
+            document.getElementById('kpi-total-records').textContent = reports.length;
+            document.getElementById('kpi-avg-daily').textContent = `${formatNumber(avgDaily, 2)} m`;
+
+            document.getElementById('kpi-total-eoh').textContent = totalEOH;
+            document.getElementById('kpi-active-holes').textContent = totalContinue;
+            document.getElementById('kpi-total-fuel').textContent = formatNumber(totalFuel, 1);
+            document.getElementById('kpi-fuel-ratio').textContent = `${formatNumber(fuelRatio, 2)} L/m`;
+        }
+
+        function renderRigSummaryAndChart() {
+            const container = document.getElementById('rig-summary-cards');
+            // Gabungkan daftar rig terdaftar + rig ID yang mungkin ada di histori laporan (urut natural)
+            const allRigIds = [...new Set([...rigs.map(r => r.id), ...reports.map(r => r.rigId)])]
+                .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+
+            const rigStats = allRigIds.map(rigId => {
+                const rigObj = rigs.find(r => r.id === rigId);
+                const rigReports = reports.filter(r => r.rigId === rigId);
+                const meter = rigReports.reduce((s, r) => s + (parseFloat(r.depthTotal) || 0), 0);
+                const fuel = rigReports.reduce((s, r) => s + (parseFloat(r.fuel) || 0), 0);
+                const eoh = rigReports.filter(r => r.remarks === 'EOH').length;
+                return {
+                    id: rigId,
+                    driller: rigObj && rigObj.driller ? rigObj.driller : '-',
+                    spec: rigObj ? rigObj.spec : 'Unit Historis',
+                    meter,
+                    fuel,
+                    eoh,
+                    count: rigReports.length
+                };
+            });
+
+            if (rigStats.length === 0) {
+                container.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400">Belum ada unit Rig terdaftar.</div>`;
+            } else {
+                container.innerHTML = rigStats.map(stat => `
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-amber-300 transition">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                ${stat.id}
+                            </span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${stat.eoh} EOH</span>
+                        </div>
+                        <p class="text-xs font-medium text-slate-700 flex items-center gap-1 truncate">
+                            <i data-lucide="user" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                            <span class="truncate">${stat.driller}</span>
+                        </p>
+                        <p class="text-[11px] text-slate-500 truncate mb-2.5 mt-0.5">${stat.spec || 'Unit Pengeboran'}</p>
+                        <div class="flex items-baseline justify-between pt-2 border-t border-slate-200/70">
+                            <div>
+                                <span class="text-lg font-bold text-slate-900">${formatNumber(stat.meter, 2)}</span>
+                                <span class="text-xs text-slate-500">m</span>
+                            </div>
+                            <div class="text-xs text-slate-500 flex items-center gap-1">
+                                <i data-lucide="fuel" class="w-3 h-3 text-amber-500"></i>
+                                <span>${formatNumber(stat.fuel, 1)} L</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Chart Perbandingan Rig
+            const ctx = document.getElementById('rigComparisonChart').getContext('2d');
+            if (rigChartInstance) rigChartInstance.destroy();
+
+            rigChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: rigStats.map(s => s.id),
+                    datasets: [{
+                        label: 'Total Kedalaman (Meter)',
+                        data: rigStats.map(s => Number(s.meter.toFixed(2))),
+                        backgroundColor: '#0F172A',
+                        hoverBackgroundColor: '#D97706',
+                        borderRadius: 6,
+                        barThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` Perolehan: ${formatNumber(ctx.raw, 2)} meter`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 11, family: 'Inter' }, color: '#64748b' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11, weight: '600', family: 'Inter' }, color: '#334155' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderDailyTrendChart() {
+            // Kelompokkan data per tanggal (urut kronologis naik)
+            const dateMap = {};
+            reports.forEach(r => {
+                if (!dateMap[r.date]) dateMap[r.date] = 0;
+                dateMap[r.date] += (parseFloat(r.depthTotal) || 0);
+            });
+
+            const sortedDates = Object.keys(dateMap).sort();
+            const recentDates = sortedDates.slice(-14); // Tampilkan maksimal 14 hari terakhir agar grafik bersih
+            const values = recentDates.map(d => Number(dateMap[d].toFixed(2)));
+
+            // Cari hari terbaik
+            let bestDayText = '-';
+            if (sortedDates.length > 0) {
+                let maxVal = -1;
+                let maxDate = '';
+                sortedDates.forEach(d => {
+                    if (dateMap[d] > maxVal) {
+                        maxVal = dateMap[d];
+                        maxDate = d;
+                    }
+                });
+                bestDayText = `${formatDateID(maxDate)} (${formatNumber(maxVal, 2)} m)`;
+            }
+            document.getElementById('kpi-best-day').textContent = bestDayText;
+
+            const ctx = document.getElementById('dailyTrendChart').getContext('2d');
+            if (dailyChartInstance) dailyChartInstance.destroy();
+
+            dailyChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: recentDates.map(d => {
+                        const [y, m, day] = d.split('-');
+                        return `${day}/${m}`;
+                    }),
+                    datasets: [{
+                        label: 'Meter Harian',
+                        data: values,
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#059669',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` Total Hari Ini: ${formatNumber(ctx.raw, 2)} meter`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 11, family: 'Inter' }, color: '#64748b' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11, family: 'Inter' }, color: '#64748b' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Tabel Rincian Perolehan Setiap Hari (Tab 1)
+        function renderDailySummary() {
+            const tbody = document.getElementById('daily-summary-tbody');
+            const monthFilter = document.getElementById('daily-month-filter').value; // YYYY-MM
+
+            // Kelompokkan laporan berdasarkan tanggal
+            const grouped = {};
+            reports.forEach(r => {
+                if (monthFilter && !r.date.startsWith(monthFilter)) return;
+                if (!grouped[r.date]) {
+                    grouped[r.date] = {
+                        date: r.date,
+                        totalMeter: 0,
+                        totalFuel: 0,
+                        eohCount: 0,
+                        byRig: {}
+                    };
+                }
+                const m = parseFloat(r.depthTotal) || 0;
+                const f = parseFloat(r.fuel) || 0;
+                grouped[r.date].totalMeter += m;
+                grouped[r.date].totalFuel += f;
+                if (r.remarks === 'EOH') grouped[r.date].eohCount += 1;
+
+                if (!grouped[r.date].byRig[r.rigId]) {
+                    grouped[r.date].byRig[r.rigId] = 0;
+                }
+                grouped[r.date].byRig[r.rigId] += m;
+            });
+
+            const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+
+            if (sortedDates.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Tidak ada data laporan pengeboran untuk periode ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sortedDates.map(date => {
+                const item = grouped[date];
+                const rigBadges = Object.entries(item.byRig)
+                    .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: 'base' }))
+                    .map(([rigId, meter]) => `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-100 border border-slate-200 text-slate-700">
+                            <strong class="text-slate-900">${rigId}:</strong> ${formatNumber(meter, 2)} m
+                        </span>
+                    `).join(' ');
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition">
+                        <td class="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${formatDateID(date)}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex flex-wrap gap-1.5">${rigBadges}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            ${item.eohCount > 0 
+                                ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">${item.eohCount} Hole</span>` 
+                                : `<span class="text-xs text-slate-400">-</span>`}
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-medium text-slate-700">${formatNumber(item.totalFuel, 1)} L</td>
+                        <td class="py-3.5 px-4 text-right font-bold text-emerald-700 text-base">${formatNumber(item.totalMeter, 2)} m</td>
+                        <td class="py-3.5 px-4 text-center no-print">
+                            <button onclick="viewDateLogs('${date}')" class="text-xs font-medium text-amber-600 hover:text-amber-800 hover:underline cursor-pointer">
+                                Lihat Detail
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render Tabel Detail Semua Laporan (Tab 2)
+        function renderLogsTable() {
+            const tbody = document.getElementById('logs-tbody');
+            const search = document.getElementById('filter-search').value.toLowerCase().trim();
+            const dateFilter = document.getElementById('filter-date').value;
+            const rigFilter = document.getElementById('filter-rig').value;
+            const remarksFilter = document.getElementById('filter-remarks').value;
+
+            const filtered = reports
+                .filter(r => {
+                    const matchSearch = !search || 
+                        r.holeId.toLowerCase().includes(search) || 
+                        r.driller.toLowerCase().includes(search) ||
+                        (r.maintenanceReason && r.maintenanceReason.toLowerCase().includes(search));
+                    const matchDate = !dateFilter || r.date === dateFilter;
+                    const matchRig = !rigFilter || r.rigId === rigFilter;
+                    const matchRemarks = !remarksFilter || r.remarks === remarksFilter;
+                    return matchSearch && matchDate && matchRig && matchRemarks;
+                })
+                .sort(sortReportsByRigAndDate);
+
+            let sumMeter = 0;
+            let sumFuel = 0;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400 text-sm">Tidak ada laporan yang sesuai dengan filter pencarian.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(r => {
+                    const m = parseFloat(r.depthTotal) || 0;
+                    const f = parseFloat(r.fuel) || 0;
+                    sumMeter += m;
+                    sumFuel += f;
+
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-3 px-3.5 font-bold text-slate-900">${r.rigId}</td>
+                            <td class="py-3 px-3.5 text-slate-700 font-medium">${formatDateID(r.date)}</td>
+                            <td class="py-3 px-3.5 text-slate-700">${r.driller}</td>
+                            <td class="py-3 px-3.5 font-semibold text-slate-900">${r.holeId}</td>
+                            <td class="py-3 px-3.5 text-right text-slate-600">${formatNumber(r.depthFrom, 2)}</td>
+                            <td class="py-3 px-3.5 text-right text-slate-600">${formatNumber(r.depthTo, 2)}</td>
+                            <td class="py-3 px-3.5 text-right font-bold text-emerald-700">${formatNumber(m, 2)}</td>
+                            <td class="py-3 px-3.5 text-right text-slate-700">${formatNumber(f, 1)}</td>
+                            <td class="py-3 px-3.5 text-center">${getRemarksBadge(r.remarks, r.maintenanceReason)}</td>
+                            <td class="py-3 px-3.5 text-center no-print">
+                                <div class="inline-flex items-center gap-1">
+                                    <button onclick="openReportModal('${r.id}')" title="Edit Laporan" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition cursor-pointer">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="confirmDeleteReport('${r.id}')" title="Hapus Laporan" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('logs-footer-total-meter').textContent = `${formatNumber(sumMeter, 2)} m`;
+            document.getElementById('logs-footer-total-fuel').textContent = `${formatNumber(sumFuel, 1)} L`;
+            lucide.createIcons();
+        }
+
+        // =====================================================================
+        // INTERAKSI TAB & FILTER
+        // =====================================================================
+        function switchTab(tabName) {
+            const btnDaily = document.getElementById('tab-btn-daily');
+            const btnLogs = document.getElementById('tab-btn-logs');
+            const contentDaily = document.getElementById('tab-content-daily');
+            const contentLogs = document.getElementById('tab-content-logs');
+
+            if (tabName === 'daily') {
+                btnDaily.className = 'tab-btn px-3 sm:px-4 py-3 sm:py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold border-b-2 border-amber-500 text-slate-900 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer';
+                btnLogs.className = 'tab-btn px-3 sm:px-4 py-3 sm:py-2.5 min-h-[44px] text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer';
+                contentDaily.classList.remove('hidden');
+                contentLogs.classList.add('hidden');
+            } else {
+                btnLogs.className = 'tab-btn px-3 sm:px-4 py-3 sm:py-2.5 min-h-[44px] text-xs sm:text-sm font-semibold border-b-2 border-amber-500 text-slate-900 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer';
+                btnDaily.className = 'tab-btn px-3 sm:px-4 py-3 sm:py-2.5 min-h-[44px] text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer';
+                contentLogs.classList.remove('hidden');
+                contentDaily.classList.add('hidden');
+            }
+        }
+
+        function viewDateLogs(date) {
+            document.getElementById('filter-date').value = date;
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-rig').value = '';
+            document.getElementById('filter-remarks').value = '';
+            switchTab('logs');
+            renderLogsTable();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-rig').value = '';
+            document.getElementById('filter-remarks').value = '';
+            renderLogsTable();
+        }
+
+        // =====================================================================
+        // LOGIKA MODAL INPUT / EDIT LAPORAN HARIAN
+        // =====================================================================
+        function syncDrillerFromSelectedRig() {
+            const selectedRigId = document.getElementById('form-rig').value;
+            const rigObj = rigs.find(r => r.id === selectedRigId);
+            document.getElementById('form-driller').value = rigObj && rigObj.driller ? rigObj.driller : '';
+        }
+
+        function openReportModal(editId = null) {
+            if (rigs.length === 0) {
+                showToast('Tambahkan minimal 1 unit Rig terlebih dahulu!', 'error');
+                openRigModal();
+                return;
+            }
+
+            const modal = document.getElementById('report-modal');
+            const form = document.getElementById('drilling-form');
+            const title = document.getElementById('report-modal-title');
+            form.reset();
+
+            if (editId) {
+                const record = reports.find(r => r.id === editId);
+                if (!record) return;
+
+                title.textContent = 'Update Laporan Pengeboran Harian';
+                document.getElementById('form-record-id').value = record.id;
+                document.getElementById('form-rig').value = record.rigId;
+                document.getElementById('form-hole').value = record.holeId;
+                document.getElementById('form-driller').value = record.driller;
+                document.getElementById('form-date').value = record.date;
+                document.getElementById('form-remarks').value = record.remarks;
+                document.getElementById('form-maintenance-reason').value = record.maintenanceReason || '';
+                document.getElementById('form-depth-from').value = record.depthFrom;
+                document.getElementById('form-depth-to').value = record.depthTo;
+                document.getElementById('form-depth-total').value = record.depthTotal;
+                document.getElementById('form-fuel').value = record.fuel;
+            } else {
+                title.textContent = 'Input Laporan Pengeboran Harian';
+                document.getElementById('form-record-id').value = '';
+                document.getElementById('form-date').value = getPastDateString(0);
+                document.getElementById('form-remarks').value = 'EOH';
+                document.getElementById('form-maintenance-reason').value = '';
+                syncDrillerFromSelectedRig();
+            }
+
+            toggleMaintenanceReason();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeReportModal() {
+            document.getElementById('report-modal').classList.add('hidden');
+        }
+
+        function calculateDepthTotal() {
+            const depthFrom = parseFloat(document.getElementById('form-depth-from').value) || 0;
+            const depthTo = parseFloat(document.getElementById('form-depth-to').value) || 0;
+            const total = Math.max(0, depthTo - depthFrom);
+            document.getElementById('form-depth-total').value = total.toFixed(2);
+        }
+
+        function toggleMaintenanceReason() {
+            const remarksVal = document.getElementById('form-remarks').value;
+            const container = document.getElementById('maintenance-reason-container');
+            const input = document.getElementById('form-maintenance-reason');
+
+            if (remarksVal === 'Maintenance') {
+                container.classList.remove('hidden');
+                input.required = true;
+            } else {
+                container.classList.add('hidden');
+                input.required = false;
+            }
+        }
+
+        function handleSaveReport(event) {
+            event.preventDefault();
+            try {
+                const editId = document.getElementById('form-record-id').value;
+                const rigId = document.getElementById('form-rig').value;
+                const holeId = document.getElementById('form-hole').value.trim().toUpperCase();
+                const driller = document.getElementById('form-driller').value.trim();
+                const date = document.getElementById('form-date').value;
+                const remarks = document.getElementById('form-remarks').value;
+                const maintenanceReason = remarks === 'Maintenance'
+                    ? document.getElementById('form-maintenance-reason').value.trim()
+                    : '';
+                const depthFrom = parseFloat(document.getElementById('form-depth-from').value) || 0;
+                const depthTo = parseFloat(document.getElementById('form-depth-to').value) || 0;
+                const depthTotal = parseFloat(document.getElementById('form-depth-total').value) || 0;
+                const fuel = parseFloat(document.getElementById('form-fuel').value) || 0;
+
+                if (!rigId || !holeId || !driller || !date) {
+                    showToast('Pastikan Rig ID, Hole ID, Driller, dan Date sudah terisi!', 'error');
+                    return;
+                }
+
+                if (remarks === 'Maintenance' && !maintenanceReason) {
+                    showToast('Harap isi keterangan penyebab maintenance!', 'error');
+                    return;
+                }
+
+                if (depthTo < depthFrom) {
+                    showToast('Depth To tidak boleh lebih kecil dari Depth From!', 'error');
+                    return;
+                }
+
+                const payload = {
+                    id: editId || 'REP-' + Date.now(),
+                    rigId,
+                    driller,
+                    holeId,
+                    date,
+                    depthFrom,
+                    depthTo,
+                    depthTotal,
+                    fuel,
+                    remarks,
+                    maintenanceReason
+                };
+
+                if (editId) {
+                    const idx = reports.findIndex(r => r.id === editId);
+                    if (idx !== -1) reports[idx] = payload;
+                    showToast('Laporan harian berhasil diperbarui!');
+                } else {
+                    reports.push(payload);
+                    showToast('Laporan harian baru berhasil disimpan!');
+                }
+
+                saveData();
+                pushReportToSupabase(payload);
+                closeReportModal();
+                refreshAllUI();
+            } catch (err) {
+                console.error('Gagal menyimpan laporan:', err);
+                showToast('Terjadi kesalahan saat menyimpan laporan: ' + (err.message || err), 'error');
+            }
+        }
+
+        function renderRigListInModal() {
+            const container = document.getElementById('rig-list-container');
+            document.getElementById('modal-rig-count').textContent = rigs.length;
+
+            if (rigs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada unit rig. Silakan tambahkan di atas.</p>`;
+                return;
+            }
+
+            container.innerHTML = rigs.map(rig => {
+                if (editingRigId === rig.id) {
+                    return `
+                        <div class="p-3 rounded-xl border-2 border-amber-400 bg-amber-50/50 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-slate-900">${rig.id}</span>
+                                <span class="text-[11px] font-medium text-amber-700">Edit Driller & Spesifikasi</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nama Driller</label>
+                                    <input type="text" id="edit-rig-driller-${rig.id}" value="${rig.driller || ''}" placeholder="Nama Driller" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Tipe / Blok</label>
+                                    <input type="text" id="edit-rig-spec-${rig.id}" value="${rig.spec || ''}" placeholder="Tipe/Keterangan" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                            </div>
+                            <div class="flex justify-end gap-1.5 pt-1">
+                                <button type="button" onclick="cancelEditRig()" class="px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200/70 rounded-lg transition cursor-pointer">Batal</button>
+                                <button type="button" onclick="saveEditRig('${rig.id}')" class="px-3 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition cursor-pointer">Simpan</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="min-w-0 pr-2">
+                            <div class="flex items-center gap-2">
+                                <p class="text-sm font-bold text-slate-900">${rig.id}</p>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-amber-100/80 text-amber-900">
+                                    <i data-lucide="user" class="w-3 h-3 text-amber-700"></i>
+                                    ${rig.driller || 'Belum diatur'}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5 truncate">${rig.spec || 'Tanpa keterangan spesifikasi'}</p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="startEditRig('${rig.id}')" title="Edit Driller / Spesifikasi" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition cursor-pointer">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="confirmDeleteRig('${rig.id}')" title="Hapus Rig" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openRigModal() {
+            editingRigId = null;
+            renderRigListInModal();
+            document.getElementById('rig-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeRigModal() {
+            editingRigId = null;
+            document.getElementById('rig-modal').classList.add('hidden');
+        }
+
+        function startEditRig(rigId) {
+            editingRigId = rigId;
+            renderRigListInModal();
+        }
+
+        function cancelEditRig() {
+            editingRigId = null;
+            renderRigListInModal();
+        }
+
+        function saveEditRig(rigId) {
+            try {
+                const drillerEl = document.getElementById(`edit-rig-driller-${rigId}`);
+                const specEl = document.getElementById(`edit-rig-spec-${rigId}`);
+                if (!drillerEl || !specEl) return;
+
+                const updatedDriller = drillerEl.value.trim();
+                const updatedSpec = specEl.value.trim();
+
+                if (!updatedDriller) {
+                    showToast('Nama Driller tidak boleh kosong!', 'error');
+                    return;
+                }
+
+                const idx = rigs.findIndex(r => r.id === rigId);
+                if (idx === -1) return;
+
+                rigs[idx] = {
+                    ...rigs[idx],
+                    driller: updatedDriller,
+                    spec: updatedSpec
+                };
+
+                editingRigId = null;
+                saveData();
+                pushRigToSupabase(rigs[idx]);
+                renderRigListInModal();
+                refreshAllUI();
+                showToast(`Data ${rigId} berhasil diperbarui (Driller: ${updatedDriller}).`);
+            } catch (err) {
+                console.error('Gagal mengupdate rig:', err);
+                showToast('Terjadi kesalahan saat menyimpan perubahan rig.', 'error');
+            }
+        }
+
+        function handleAddRig(event) {
+            event.preventDefault();
+            try {
+                const idInput = document.getElementById('new-rig-id');
+                const drillerInput = document.getElementById('new-rig-driller');
+                const specInput = document.getElementById('new-rig-spec');
+
+                const newId = idInput.value.trim().toUpperCase();
+                const newDriller = drillerInput.value.trim();
+                const newSpec = specInput.value.trim();
+
+                if (!newId || !newDriller) {
+                    showToast('Kode Rig dan Nama Driller wajib diisi!', 'error');
+                    return;
+                }
+                if (rigs.some(r => r.id === newId)) {
+                    showToast(`Unit ${newId} sudah terdaftar!`, 'error');
+                    return;
+                }
+
+                const newRigObj = { id: newId, driller: newDriller, spec: newSpec };
+                rigs.push(newRigObj);
+                saveData();
+                pushRigToSupabase(newRigObj);
+                idInput.value = '';
+                drillerInput.value = '';
+                specInput.value = '';
+                renderRigListInModal();
+                refreshAllUI();
+                showToast(`Unit ${newId} (Driller: ${newDriller}) berhasil ditambahkan.`);
+            } catch (err) {
+                console.error('Gagal menambah rig:', err);
+                showToast('Terjadi kesalahan saat menambah unit rig: ' + (err.message || err), 'error');
+            }
+        }
+
+        function confirmDeleteRig(rigId) {
+            openConfirmModal(
+                'Hapus Unit Rig',
+                `Hapus ${rigId} dari daftar unit aktif? Data historis laporan lama tetap tersimpan.`,
+                () => {
+                    rigs = rigs.filter(r => r.id !== rigId);
+                    saveData();
+                    deleteRigFromSupabase(rigId);
+                    renderRigListInModal();
+                    refreshAllUI();
+                    showToast(`Unit ${rigId} dihapus dari daftar aktif.`);
+                }
+            );
+        }
+
+        // =====================================================================
+        // MODAL TARGET VOLUME & KONFIRMASI UMUM
+        // =====================================================================
+        function openTargetModal() {
+            document.getElementById('input-target-volume').value = targetVolume;
+            document.getElementById('target-modal').classList.remove('hidden');
+        }
+
+        function closeTargetModal() {
+            document.getElementById('target-modal').classList.add('hidden');
+        }
+
+        function handleSaveTarget(event) {
+            event.preventDefault();
+            const val = parseFloat(document.getElementById('input-target-volume').value);
+            if (val > 0) {
+                targetVolume = val;
+                saveData();
+                pushTargetToSupabase(val);
+                refreshAllUI();
+                closeTargetModal();
+                showToast(`Target volume diperbarui menjadi ${formatNumber(targetVolume, 0)} meter.`);
+            }
+        }
+
+        let confirmCallback = null;
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        function resetDemoData() {
+            openConfirmModal(
+                'Reset ke Data Contoh Awal',
+                'Semua perubahan Anda akan diganti dengan data contoh awal Site Gebe. Lanjutkan?',
+                () => {
+                    rigs = DEFAULT_RIGS.map(r => ({ ...r }));
+                    reports = generateInitialReports();
+                    targetVolume = 4000;
+                    saveData();
+                    refreshAllUI();
+                    showToast('Data berhasil dikembalikan ke pengaturan awal.');
+                }
+            );
+        }
+
+        // =====================================================================
+        // EXPORT CSV & PRINT LAPORAN
+        // =====================================================================
+        function exportToCSV() {
+            if (reports.length === 0) {
+                showToast('Tidak ada data untuk diexport.', 'error');
+                return;
+            }
+            const headers = ['Rig ID', 'Date', 'Driller', 'Hole ID', 'Depth From (m)', 'Depth To (m)', 'Depth Total (m)', 'Fuel (Liter)', 'Remarks', 'Keterangan Maintenance'];
+            const sorted = [...reports].sort(sortReportsByRigAndDate);
+
+            const rows = sorted.map(r => [
+                `"${r.rigId}"`,
+                r.date,
+                `"${r.driller}"`,
+                `"${r.holeId}"`,
+                r.depthFrom,
+                r.depthTo,
+                r.depthTotal,
+                r.fuel,
+                r.remarks,
+                `"${(r.maintenanceReason || '').replace(/"/g, '""')}"`
+            ]);
+
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `Laporan_Pengeboran_Elsaday_SiteGebe_${getPastDateString(0)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        function printReport() {
+            const stamp = document.getElementById('print-date-stamp');
+            const now = new Date();
+            stamp.textContent = `Dicetak pada: ${now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`;
+            window.print();
+        }
+
+        // Jalankan saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            refreshAllUI();
+            if (supabaseKey) {
+                syncFromSupabase(false);
+            } else {
+                updateSyncBadge('offline', 'Setup Cloud');
+            }
+        });
+    </script>
+</body>
+</html>
